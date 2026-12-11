@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BENCH MOTION</title>
+    <link rel="stylesheet" href="css/app.css">
+  </head>
+  <body>
+    <div class="device">
+      <span class="device-button device-button-silent" aria-hidden="true"></span>
+      <span class="device-button device-button-volume-up" aria-hidden="true"></span>
+      <span class="device-button device-button-volume-down" aria-hidden="true"></span>
+      <span class="device-button device-button-power" aria-hidden="true"></span>
+      <div class="device-screen">
+    <main class="page">
+      <header>
+        <h1>（仮称）B.M.B.</h1>
+        <p class="lead">-BENCH MAKES BETTER-</p>
+        <p class="portrait-warning" id="portrait-warning">いま縦画面です。撮影するときは端末を横にしてください。iPhoneのSafariは、ページから横画面へ固定できません。</p>
+      </header>
+
+      <section class="panel" aria-labelledby="setup-heading">
+        <h2 id="setup-heading">撮影条件</h2>
+        <div class="field">
+          <label for="bench-height">床からベンチ天端までの高さ</label>
+          <span class="field-inline"><input id="bench-height" type="number" inputmode="decimal" min="1" step="0.1" value="430"> mm</span>
+        </div>
+        <div class="field">
+          <label for="lift-weight">挙上重量（バー20kgを含む総重量）</label>
+          <span class="field-inline"><input id="lift-weight" type="number" inputmode="decimal" min="20" step="0.5" value=""> kg</span>
+        </div>
+        <div class="field">
+          <label for="camera-distance">カメラ距離</label>
+          <span class="field-inline"><input id="camera-distance" type="number" inputmode="decimal" min="1" step="1" value="2000"> mm</span>
+        </div>
+        <div class="field">
+          <label for="leg-choice">カメラ側の脚</label>
+          <select id="leg-choice">
+            <option value="auto">自動</option>
+            <option value="left">本人の左</option>
+            <option value="right">本人の右</option>
+          </select>
+        </div>
+        <p id="leg-status" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="capture-heading">
+        <h2 id="capture-heading">動画</h2>
+        <p>真横・水平・横画面で、床、ベンチ台、体全体、バーベルが入る画角にしてください。</p>
+        <div class="action-row">
+          <button type="button" class="button button-primary" id="start-camera">カメラを起動</button>
+          <button type="button" class="button button-secondary" id="record-toggle" aria-pressed="false" disabled>録画を開始</button>
+        </div>
+        <div class="field">
+          <label for="video-file">撮影済みの動画</label>
+          <input id="video-file" type="file" accept="video/mp4,video/quicktime,video/*">
+        </div>
+        <div class="stage" id="stage">
+          <video id="preview" playsinline muted></video>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <p class="stage-empty" id="stage-empty">映像はまだありません</p>
+        </div>
+        <div id="playback-controls" hidden>
+          <div class="action-row">
+            <button type="button" class="button button-secondary" id="play-toggle">再生</button>
+          </div>
+          <label for="playback-position">再生位置</label>
+          <input id="playback-position" type="range" min="0" max="0" step="0.01" value="0">
+          <div class="choice-row" id="phase-list" hidden>
+            <button type="button" class="button button-secondary" data-phase="descent">下降中</button>
+            <button type="button" class="button button-secondary" data-phase="bottom">ボトム</button>
+            <button type="button" class="button button-secondary" data-phase="ascent">挙上中</button>
+          </div>
+        </div>
+        <p id="video-status" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="mark-panel" hidden aria-labelledby="mark-heading">
+        <h2 id="mark-heading">追跡点</h2>
+        <p>降ろす直前で動画を停止し、バーの端と胸のトップを指定してください。</p>
+        <div class="action-row" id="point-modes">
+          <button type="button" class="button button-secondary" data-point="bar">バーの端</button>
+          <button type="button" class="button button-secondary" data-point="chest">胸郭のトップ</button>
+        </div>
+        <p id="mark-status" class="status" aria-live="polite"></p>
+        <button type="button" class="button button-primary" id="analyze-button" disabled>解析を開始</button>
+      </section>
+
+      <section class="panel" id="progress-panel" hidden aria-labelledby="progress-heading">
+        <h2 id="progress-heading">解析</h2>
+        <progress id="analyze-progress" max="100" value="0"></progress>
+        <p id="progress-status" class="status" aria-live="polite">0%</p>
+      </section>
+
+      <section class="panel" id="result-panel" hidden aria-labelledby="result-heading">
+        <h2 id="result-heading">解析結果</h2>
+        <div class="result-layout">
+          <div>
+            <div class="choice-row" id="rep-list"></div>
+          </div>
+          <div>
+            <h3>ブリッジの高さの変化</h3>
+            <canvas id="bridge-chart" class="chart" width="640" height="280" aria-label="選択中レップで、指定した胸の点が一番低い位置から上がった幅"></canvas>
+            <h3>セットの分析</h3>
+            <p id="estimate-summary" class="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+      </div>
+    </div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

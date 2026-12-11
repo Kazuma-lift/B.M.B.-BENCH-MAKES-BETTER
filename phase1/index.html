@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>（仮称）B.M.M -BENCH MAKES BETTER</title>
+    <link rel="stylesheet" href="css/phase1.css">
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <h1>BENCH MOTION 技術検証</h1>
+        <p class="lead">Phase 1です。高さは推定値であり、精度は保証しません。膝の移動は映像上の矢印だけに表示します。</p>
+      </header>
+
+      <section class="panel" aria-labelledby="capability-heading">
+        <h2 id="capability-heading">環境</h2>
+        <dl class="capability-list" id="capability-list"></dl>
+        <p id="capability-status" class="status" aria-live="polite"></p>
+        <div class="action-row">
+          <button type="button" class="button button-secondary" id="refresh-capability">環境を再確認</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="video-heading">
+        <h2 id="video-heading">動画の取得と再生</h2>
+        <p class="portrait-warning" id="portrait-warning">いま縦画面です。撮影するときは端末を横にしてください。iPhoneのSafariは、ページから横画面へ固定できません。</p>
+        <p class="note">カメラの起動には HTTPS か localhost が必要です。音声は使いません。録画データは約1秒ごとに区切ります。</p>
+        <div class="action-row">
+          <button type="button" class="button button-primary" id="start-camera">カメラを起動</button>
+          <button type="button" class="button button-secondary" id="record-toggle" aria-pressed="false" disabled>録画を開始</button>
+        </div>
+        <label class="field" for="video-file">撮影済み動画
+          <input id="video-file" type="file" accept="video/mp4,video/quicktime,video/*">
+        </label>
+        <div class="action-row">
+          <button type="button" class="button button-secondary" id="synthetic-record">合成動画で録画と再生を試す</button>
+        </div>
+        <div class="stage">
+          <video id="preview" playsinline muted></video>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <p class="stage-empty" id="stage-empty">映像はまだありません</p>
+        </div>
+        <div id="playback-controls" hidden>
+          <div class="action-row">
+            <button type="button" class="button button-secondary" id="play-toggle">再生</button>
+          </div>
+          <label class="field" for="playback-position">再生位置
+            <input id="playback-position" type="range" min="0" max="0" step="0.01" value="0" disabled>
+          </label>
+        </div>
+        <p class="note">iPhoneのカメラロールは .mov（HEVC）のことがあります。Safariでは再生できることが多いです。アプリ内録画の MP4（H.264）の方が、ブラウザをまたいで扱いやすいです。</p>
+        <p id="video-status" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="pose-heading">
+        <h2 id="pose-heading">関節点</h2>
+        <p class="note">左右は本人の左右です。自動では、見えている膝のうちカメラに近い側（zが小さい側）を選びます。真横で脚が重なると、この差は小さくなります。</p>
+        <label class="field" for="camera-side">カメラ側の脚
+          <select id="camera-side">
+            <option value="auto">自動（zが小さい側）</option>
+            <option value="left">本人の左脚</option>
+            <option value="right">本人の右脚</option>
+          </select>
+        </label>
+        <div class="action-row">
+          <button type="button" class="button button-primary" id="sample-pose">サンプル画像で検出</button>
+          <button type="button" class="button button-secondary" id="frame-pose">表示中のフレームを検出</button>
+          <button type="button" class="button button-secondary" id="pose-record-toggle" aria-pressed="false">再生しながら関節を記録</button>
+        </div>
+        <canvas id="sample-canvas" class="sample-canvas" aria-hidden="true"></canvas>
+        <p class="note">サンプル画像はデッドリフトの写真です。ベンチプレス映像ではありません。
+          <a href="https://commons.wikimedia.org/wiki/File:IPF_World_Champion_Dean_Bowring_performing_the_three_Powerlifting_moves.jpg">Dean Bowring / LiftingPictures.com（CC BY 3.0）</a>
+        </p>
+        <h3>検証ログ</h3>
+        <pre id="pose-log" class="log"></pre>
+        <p id="pose-status" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="track-heading">
+        <h2 id="track-heading">指定点の追跡</h2>
+        <p class="note">公式の OpenCV.js では Lucas-Kanade 光学フローを使い、TrackerCSRT は使いません。追跡前に動画を止めて、映像をタップしてください。処理は長辺640px以下に縮小して行います。</p>
+        <div class="action-row" role="group" aria-label="映像上で指定する点">
+          <button type="button" class="button point-button" data-point="bar" aria-pressed="false">バーの端</button>
+          <button type="button" class="button point-button" data-point="chest" aria-pressed="false">胸のトップ</button>
+          <button type="button" class="button point-button" data-point="floor" aria-pressed="false">床面</button>
+          <button type="button" class="button point-button" data-point="benchTop" aria-pressed="false">ベンチ天端</button>
+        </div>
+        <div class="action-row">
+          <button type="button" class="button button-primary" id="track-toggle" aria-pressed="false">追跡を開始</button>
+          <button type="button" class="button button-secondary" id="synthetic-track">合成映像で追跡を試す</button>
+        </div>
+        <p id="track-status" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="scale-heading">
+        <h2 id="scale-heading">高さの換算</h2>
+        <p class="note">床面とベンチ天端を、カメラに近い同じ面で指定します。その長さを実寸とみなし、胸のトップをその方向へ射影します。ベンチからカメラまでの距離は、使い方が未確定のため使っていません。</p>
+        <label class="field" for="bench-height">床面からベンチ天端までの高さ
+          <span class="field-inline"><input id="bench-height" type="number" inputmode="decimal" min="1" step="0.1"> mm</span>
+        </label>
+        <p id="scale-result" class="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

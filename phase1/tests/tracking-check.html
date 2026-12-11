@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <body>
+    <p id="result">running</p>
+    <script type="module">
+      import { loadOpenCv, runSyntheticTrackingCheck } from "../../bmb/js/point-tracker.js";
+
+      const result = document.querySelector("#result");
+      try {
+        const cv = await loadOpenCv();
+        const report = runSyntheticTrackingCheck(cv);
+        report.hasLucasKanade = typeof cv.calcOpticalFlowPyrLK === "function";
+        report.hasTrackerCsrt = typeof cv.TrackerCSRT === "function" || typeof cv.TrackerCSRT_create === "function";
+        report.hasTrackerMil = typeof cv.TrackerMIL === "function" || typeof cv.TrackerMIL_create === "function";
+        result.textContent = JSON.stringify(report);
+      } catch (error) {
+        result.textContent = JSON.stringify({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    </script>
+  </body>
+</html>

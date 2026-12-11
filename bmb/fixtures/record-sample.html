@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title>sample bench recorder</title>
+  </head>
+  <body>
+    <p id="result">running</p>
+    <canvas id="scene" width="640" height="360"></canvas>
+    <script>
+      const canvas = document.querySelector("#scene");
+      const context = canvas.getContext("2d");
+      const result = document.querySelector("#result");
+
+      function barY(time) {
+        const legs = [
+          [1.0, 1.7, 90, 210],
+          [1.7, 2.4, 210, 90],
+          [3.2, 3.9, 90, 210],
+          [3.9, 4.6, 210, 90],
+        ];
+        for (const [start, end, from, to] of legs) {
+          if (time >= start && time <= end) {
+            const ratio = (time - start) / (end - start);
+            return from + (to - from) * ratio;
+          }
+        }
+        return 90;
+      }
+
+      function draw(time) {
+        context.fillStyle = "#3a342e";
+        context.fillRect(0, 0, 640, 360);
+        context.strokeStyle = "#514940";
+        context.lineWidth = 1;
+        for (let x = 20; x < 640; x += 40) {
+          context.beginPath();
+          context.moveTo(x, 0);
+          context.lineTo(x, 360);
+          context.stroke();
+        }
+        context.fillStyle = "#746a63";
+        context.fillRect(70, 250, 500, 28);
+        context.strokeStyle = "#ffffff";
+        context.lineWidth = 4;
+        context.beginPath();
+        context.moveTo(80, 250);
+        context.lineTo(560, 250);
+        context.stroke();
+        context.fillStyle = "#ffffff";
+        context.beginPath();
+        context.arc(320, 330, 8, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = "#548875";
+        context.fillRect(236, 196, 28, 28);
+        context.fillStyle = "#4ba4c2";
+        context.fillRect(416, barY(time) - 14, 28, 28);
+        context.fillStyle = "#1a1a1a";
+        context.fillRect(428, barY(time) - 14, 4, 28);
+        context.fillRect(416, barY(time) - 2, 28, 4);
+        context.font = "20px sans-serif";
+        context.fillStyle = "#fbf8f3";
+        context.fillText("天端", 300, 242);
+        context.fillText("床", 334, 336);
+        context.fillText("胸", 236, 188);
+        context.fillText("バー", 416, barY(time) - 22);
+        context.font = "16px sans-serif";
+        context.fillText("検証用の図です。実写ではありません。", 16, 28);
+      }
+
+      const candidates = [
+        "video/mp4;codecs=avc1.640028",
+        "video/mp4;codecs=avc1.4D401E",
+        "video/mp4;codecs=avc1.42E01E",
+        "video/mp4",
+        "video/webm;codecs=vp8",
+        "video/webm",
+      ];
+      const mimeType = candidates.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const chunks = [];
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data.size > 0) chunks.push(event.data);
+      });
+      recorder.addEventListener("stop", async () => {
+        const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || "video/mp4" });
+        const buffer = await blob.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        let text = "";
+        for (let index = 0; index < bytes.length; index += 1) text += String.fromCharCode(bytes[index]);
+        result.textContent = JSON.stringify({
+          mimeType: blob.type,
+          size: blob.size,
+          base64: btoa(text),
+        });
+      });
+      const started = performance.now();
+      function frame(now) {
+        const time = (now - started) / 1000;
+        draw(time);
+        if (time < 6) requestAnimationFrame(frame);
+        else recorder.stop();
+      }
+      recorder.start(200);
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>

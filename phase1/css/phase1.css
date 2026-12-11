@@ -1,0 +1,222 @@
+:root {
+  --color-bg: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4ece3;
+  --color-border: #ddd1c6;
+  --color-text: #292420;
+  --color-text-muted: #746a63;
+  --color-primary: #a66352;
+  --color-primary-hover: #8b4f40;
+  --color-primary-soft: #f7e9e4;
+  --color-bar-path: #4ba4c2;
+  --color-knee-vector: #ffc247;
+  --color-bridge-chart: #548875;
+  --color-success: #35745b;
+  --color-error: #b83d3d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  width: min(100% - 2rem, 40rem);
+  margin-inline: auto;
+  padding: 1.25rem 0 calc(2rem + env(safe-area-inset-bottom));
+}
+
+h1, h2, h3 { line-height: 1.3; }
+
+h1 { margin: 0 0 0.5rem; font-size: 1.4rem; }
+
+h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+
+h3 { margin: 1rem 0 0.4rem; font-size: 0.95rem; }
+
+p { margin: 0.4rem 0; }
+
+a { color: var(--color-primary); }
+
+.lead, .note { color: var(--color-text-muted); }
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.button {
+  flex: 1 1 12rem;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:focus-visible,
+.field input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.button-primary {
+  background: var(--color-primary);
+  color: #fff;
+  border: 1px solid var(--color-primary);
+}
+
+.button-secondary,
+.point-button {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.point-button.is-selected {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .button-primary:hover { background: var(--color-primary-hover); }
+}
+
+.button:disabled { opacity: 0.55; cursor: default; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.75rem 0;
+  color: var(--color-text-muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text);
+}
+
+.field-inline input { width: auto; flex: 1; }
+
+.stage {
+  position: relative;
+  min-height: 12rem;
+  background: #1c1917;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.stage video,
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stage canvas.is-targeting {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.stage-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #fbf8f3;
+}
+
+.sample-canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  height: auto;
+  margin-top: 0.75rem;
+  background: #1c1917;
+  border-radius: 12px;
+}
+
+.portrait-warning {
+  display: none;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--color-primary-soft);
+}
+
+body.is-portrait .portrait-warning { display: block; }
+
+.capability-list {
+  display: grid;
+  grid-template-columns: minmax(8rem, 42%) 1fr;
+  gap: 0.35rem 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.capability-list dt { color: var(--color-text-muted); }
+
+.capability-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.status, .log {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log {
+  margin: 0.4rem 0 0;
+  padding: 0.75rem;
+  background: var(--color-surface-muted);
+  border-radius: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+}
+
+.status.is-error { color: var(--color-error); }
+
+.status.is-success { color: var(--color-success); }
